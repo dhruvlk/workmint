@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:db": "bash scripts/test-db.sh",
+    "test:cron": "bash scripts/test-cron.sh",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

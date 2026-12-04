@@ -41,40 +41,42 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
   }
 }
 
-/** Batch send (max 100 per request, per Resend limits). */
-export async function sendBatch(messages: EmailMessage[]): Promise<{ sent: number; failed: number; error?: string }> {
-  if (!isEmailConfigured()) return { sent: 0, failed: messages.length, error: "Email provider not configured" };
-  let sent = 0;
-  let failed = 0;
-  let lastError: string | undefined;
-  for (let i = 0; i < messages.length; i += 100) {
-    const chunk = messages.slice(i, i + 100);
-    try {
-      const res = await fetch("https://api.resend.com/emails/batch", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${serverEnv.resendApiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify(
-          chunk.map((m) => ({
-            from: m.from || serverEnv.emailFrom,
-            to: [m.to],
-            subject: m.subject,
-            html: m.html,
-            text: m.text,
-            reply_to: m.replyTo || undefined,
-            headers: m.headers,
-          })),
-        ),
-      });
-      if (res.ok) sent += chunk.length;
-      else {
-        failed += chunk.length;
-        const j = (await res.json().catch(() => ({}))) as { message?: string };
-        lastError = j.message ?? `Resend error ${res.status}`;
-      }
-    } catch (e) {
-      failed += chunk.length;
-      lastError = e instanceof Error ? e.message : "Network error";
-    }
+/**
+ * One Resend batch request (≤100 messages) guarded by an idempotency key, so a
+ * retried request with the same recipients and content is never delivered twice
+ * (Resend remembers keys for 24 hours). Never throws.
+ */
+export async function sendBatchOnce(
+  messages: EmailMessage[],
+  idempotencyKey: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!isEmailConfigured()) return { ok: false, error: "Email provider not configured" };
+  if (!messages.length) return { ok: true };
+  if (messages.length > 100) return { ok: false, error: "Batch larger than 100 messages" };
+  try {
+    const res = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${serverEnv.resendApiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(
+        messages.map((m) => ({
+          from: m.from || serverEnv.emailFrom,
+          to: [m.to],
+          subject: m.subject,
+          html: m.html,
+          text: m.text,
+          reply_to: m.replyTo || undefined,
+          headers: m.headers,
+        })),
+      ),
+    });
+    if (res.ok) return { ok: true };
+    const j = (await res.json().catch(() => ({}))) as { message?: string; name?: string };
+    return { ok: false, error: `Resend ${res.status}${j.name ? ` ${j.name}` : ""}: ${j.message ?? "request failed"}` };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Network error" };
   }
-  return { sent, failed, error: lastError };
 }

@@ -6,10 +6,11 @@ import { requireAction } from "@/lib/auth";
 import { logActivity } from "@/lib/admin/activity";
 import { fail, handleError, type ActionResult } from "@/lib/admin/result";
 import { sanitizeRichText } from "@/lib/html";
-import { deliverCampaign, processDueCampaigns, renderCampaign } from "@/lib/newsletter";
+import { processDueCampaigns, renderCampaign } from "@/lib/newsletter";
+import { publicClient } from "@/lib/supabase/public";
 import { sendEmail } from "@/lib/email/resend";
 import { emailLayout } from "@/lib/email/templates";
-import { isEmailConfigured } from "@/lib/server-env";
+import { isEmailConfigured, serverEnv } from "@/lib/server-env";
 import { serverSecretConfigured } from "@/lib/security";
 import { publicEnv } from "@/lib/env";
 
@@ -72,14 +73,19 @@ export async function sendCampaignNowAction(id: string): Promise<ActionResult> {
     z.guid().parse(id);
     if (!isEmailConfigured()) return fail("Email isn’t configured. Add RESEND_API_KEY and EMAIL_FROM first.");
     if (!serverSecretConfigured()) return fail("WORKMINT_SERVER_SECRET is not configured.");
-    const { error } = await supabase.from("newsletter_campaigns").update({ status: "scheduled", scheduled_at: new Date().toISOString() }).eq("id", id).in("status", ["draft", "scheduled", "failed"]);
+    const { data: queued, error } = await supabase.from("newsletter_campaigns").update({ status: "scheduled", scheduled_at: new Date().toISOString() }).eq("id", id).in("status", ["draft", "scheduled", "failed"]).select("id");
     if (error) throw new Error(error.message);
+    if (!queued?.length) return fail("This campaign is already being sent or has been sent.");
+    // Resuming a failed campaign: give its failed recipients another try (people already reached are never re-sent).
+    await publicClient().rpc("server_reset_failed_deliveries", { p_secret: serverEnv.serverSecret, p_campaign_id: id });
     const results = await processDueCampaigns();
     const mine = results.find((r) => r.id === id);
     await logActivity(supabase, staff, "send", "newsletter_campaign", id, `sent a newsletter to ${mine?.sent ?? 0} subscribers`);
     revalidatePath("/admin/newsletter");
     if (!mine) return fail("The campaign wasn’t picked up — refresh and check its status.");
-    return mine.failed && !mine.sent ? fail(`Sending failed: ${"error" in mine ? mine.error : "unknown error"}`) : { ok: true, message: `Sent to ${mine.sent} subscriber(s)${mine.failed ? `, ${mine.failed} failed` : ""}.` };
+    if (mine.failed && !mine.sent) return fail(`Sending failed: ${mine.error ?? "unknown error"}. It will be retried automatically.`);
+    const more = mine.complete ? "" : " The rest will go out on the next scheduled run.";
+    return { ok: true, message: `Sent to ${mine.sent} subscriber(s)${mine.failed ? `, ${mine.failed} failed (retried automatically)` : ""}.${more}` };
   } catch (e) {
     return handleError(e);
   }
@@ -139,11 +145,9 @@ export async function retryCampaignAction(id: string): Promise<ActionResult> {
     await requireAction("newsletter.manage");
     z.guid().parse(id);
     const { supabase } = await requireAction("newsletter.manage");
-    const { data: c } = await supabase.from("newsletter_campaigns").select("id,subject,preheader,content_html,sponsor_ad_id,status").eq("id", id).single();
+    const { data: c } = await supabase.from("newsletter_campaigns").select("id,status").eq("id", id).single();
     if (!c || c.status !== "failed") return fail("Only failed campaigns can be retried.");
-    const r = await deliverCampaign(c);
-    revalidatePath("/admin/newsletter");
-    return { ok: r.sent > 0, message: `Sent ${r.sent}, failed ${r.failed}.` };
+    return sendCampaignNowAction(id);
   } catch (e) {
     return handleError(e);
   }

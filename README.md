@@ -48,7 +48,7 @@ Your project is `https://madjlkjssmucouapwwdw.supabase.co`.
 | `WORKMINT_SERVER_SECRET` | ✅ | Authorises server-only RPCs (forms, comments, tracking). Value from step 2.3 |
 | `RESEND_API_KEY` | for email | Newsletters, double opt-in confirmation, welcome and notification emails |
 | `EMAIL_FROM` | for email | e.g. `Workmint <newsletter@yourdomain.com>`, on a domain verified in Resend |
-| `CRON_SECRET` | for cron | Protects `/api/cron/*`. Vercel sends it automatically |
+| `CRON_SECRET` | for cron | Protects `/api/cron/*` (at least 16 characters; generate with `openssl rand -hex 32`). Vercel Cron sends it automatically; the external hourly scheduler sends it as `Authorization: Bearer …` |
 | `ADMIN_NOTIFICATION_EMAIL` | optional | Get an email for new comments, messages and inquiries |
 | `ANALYTICS_HASH_SALT` | optional | Salt for visitor hashing. Falls back to the server secret |
 | `SUPABASE_SECRET_KEY` | optional | `sb_secret_…`, server-only. Only used to invite users from the dashboard |
@@ -60,11 +60,7 @@ Secret keys are only read in server-only modules (`src/lib/server-env.ts`, which
 1. Push this folder to a GitHub repository and import it in Vercel. The framework preset is Next.js and no build settings need changing.
 2. Add every variable from section 3 under **Settings → Environment Variables** (Production and Preview).
 3. Deploy, then set `NEXT_PUBLIC_SITE_URL` to the final domain and redeploy.
-4. `vercel.json` defines two cron jobs:
-   - `/api/cron/newsletter`: every hour. Sends scheduled campaigns.
-   - `/api/cron/maintenance`: daily. Prunes dedupe ledgers and refreshes caches.
-
-   On the Vercel **Hobby** plan, crons may run at most once a day. Either change the newsletter schedule to daily or use the Pro plan. Scheduled **articles** don't need cron: they go live at their publish time automatically, because visibility is enforced in the database.
+4. Scheduled jobs work on the free **Hobby** plan. `vercel.json` has two daily Vercel Cron jobs (maintenance at 03:30 UTC, and a daily newsletter backup run at 06:00 UTC). The **hourly** newsletter run comes from a free external scheduler (cron-job.org). Full setup, including the one database migration to run first, is in [`docs/scheduled-jobs.md`](docs/scheduled-jobs.md). Scheduled **articles** go live at their publish time even without cron, because visibility is enforced in the database. The jobs keep their status accurate and refresh cached pages.
 5. In **Admin → SEO & marketing**, set the canonical base URL, add your Google and Bing verification codes, then submit `https://YOUR-DOMAIN/sitemap.xml` in Search Console.
 
 ## 5. What's in the box

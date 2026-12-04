@@ -4,7 +4,7 @@
 import http from "node:http";
 import pg from "pg";
 
-const pool = new pg.Pool({ database: process.env.DB ?? "wmtest", user: "postgres", host: "/var/run/postgresql" });
+const pool = new pg.Pool({ database: process.env.DB ?? "wmtest", user: process.env.PGUSER ?? "postgres", host: "/var/run/postgresql" });
 
 async function asAnon(sql, params = [], sub = null) {
   const c = await pool.connect();
@@ -226,4 +226,5 @@ const server = http.createServer(async (req, res) => {
     send(400, { message: e.message, code: e.code ?? "XX000", details: "", hint: "" });
   }
 });
-server.listen(54321, () => console.log("mock supabase on :54321"));
+const PORT = Number(process.env.MOCK_PORT ?? 54321);
+server.listen(PORT, () => console.log(`mock supabase on :${PORT}`));

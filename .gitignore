@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# supabase cli (local link info)
+supabase/.temp/
+
+# screenshots/reports saved by Claude (not part of the app)
+/Claude outputs/

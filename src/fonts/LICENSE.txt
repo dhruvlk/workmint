@@ -1,0 +1,1 @@
+Fonts: Instrument Serif, Inter, Newsreader, JetBrains Mono — SIL Open Font License 1.1 (via Fontsource). instrument-serif-regular.ttf is the same font converted for social-image rendering.

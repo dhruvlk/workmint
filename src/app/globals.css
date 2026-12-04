@@ -1,26 +1,509 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------------------------------------------------------------------------
+   WORKMINT design tokens — OFFICIAL BRAND PALETTE (do not change)
+     Ice Aqua       #B8F3F0   soft section backgrounds, highlights
+     Aqua Turquoise #69DCD8   secondary interactions, hover states
+     Bright Aqua    #00CFCB   primary CTAs, active indicators, selection
+     Midnight Navy  #102D40   text, navigation, footer, dark surfaces
+     Pure White     #FFFFFF   page, article and card surfaces
+   Every other colour below is a tint of these five (color-mix), never a new hue.
+--------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --wm-ice: #b8f3f0;
+  --wm-turquoise: #69dcd8;
+  --wm-aqua: #00cfcb;
+  --wm-navy: #102d40;
+  --wm-white: #ffffff;
+  /* functional only: form errors / destructive actions need an unmistakable signal */
+  --wm-error: #c0352b;
+  --radius-img: 0.375rem;
+  --radius-card: 0.625rem;
+  --measure: 46rem;
+}
+
+/* Light theme — Pure White surfaces, Midnight Navy type, aqua accents */
+:root,
+[data-theme="light"] {
+  --bg: var(--wm-white);
+  --bg-elevated: var(--wm-white);
+  --surface: var(--wm-white);
+  --surface-muted: color-mix(in oklab, var(--wm-ice) 28%, var(--wm-white));
+  --section: color-mix(in oklab, var(--wm-ice) 38%, var(--wm-white));
+  --ink: var(--wm-navy);
+  --ink-soft: color-mix(in oklab, var(--wm-navy) 88%, var(--wm-white));
+  --muted: color-mix(in oklab, var(--wm-navy) 72%, var(--wm-white));
+  --subtle: color-mix(in oklab, var(--wm-navy) 64%, var(--wm-white));
+  --border: color-mix(in oklab, var(--wm-navy) 11%, var(--wm-white));
+  --border-strong: color-mix(in oklab, var(--wm-navy) 22%, var(--wm-white));
+  --brand: var(--wm-navy);            /* text-safe accent (aqua is never small text on white) */
+  --brand-fill: var(--wm-aqua);       /* indicators, rules, progress, dots */
+  --brand-strong: var(--wm-aqua);     /* primary CTA background */
+  --brand-strong-hover: var(--wm-turquoise);
+  --brand-contrast: var(--wm-navy);   /* text on aqua */
+  --brand-soft: var(--wm-ice);
+  --accent: var(--wm-navy);
+  --accent-fill: var(--wm-turquoise);
+  --accent-soft: color-mix(in oklab, var(--wm-ice) 55%, var(--wm-white));
+  --danger: var(--wm-error);
+  --danger-soft: color-mix(in oklab, var(--wm-error) 9%, var(--wm-white));
+  --warning: var(--wm-navy);
+  --warning-soft: var(--wm-ice);
+  --success: var(--wm-navy);
+  --ring: var(--wm-aqua);
+  --chart-1: var(--wm-navy);
+  --chart-2: var(--wm-aqua);
+  --shadow: 0 1px 2px rgb(16 45 64 / 0.05), 0 4px 16px -8px rgb(16 45 64 / 0.1);
+  --shadow-lg: 0 1px 3px rgb(16 45 64 / 0.06), 0 18px 40px -20px rgb(16 45 64 / 0.22);
+  color-scheme: light;
+}
+
+/* Dark theme — Midnight Navy surfaces, Pure White type, controlled aqua */
+[data-theme="dark"] {
+  --bg: var(--wm-navy);
+  --bg-elevated: color-mix(in oklab, var(--wm-navy) 92%, var(--wm-white));
+  --surface: color-mix(in oklab, var(--wm-navy) 93%, var(--wm-white));
+  --surface-muted: color-mix(in oklab, var(--wm-navy) 86%, var(--wm-white));
+  --section: color-mix(in oklab, var(--wm-navy) 90%, var(--wm-aqua));
+  --ink: var(--wm-white);
+  --ink-soft: color-mix(in oklab, var(--wm-white) 88%, var(--wm-navy));
+  --muted: color-mix(in oklab, var(--wm-white) 72%, var(--wm-navy));
+  --subtle: color-mix(in oklab, var(--wm-white) 62%, var(--wm-navy));
+  --border: color-mix(in oklab, var(--wm-white) 13%, var(--wm-navy));
+  --border-strong: color-mix(in oklab, var(--wm-white) 24%, var(--wm-navy));
+  --brand: var(--wm-ice);
+  --brand-fill: var(--wm-aqua);
+  --brand-strong: var(--wm-aqua);
+  --brand-strong-hover: var(--wm-turquoise);
+  --brand-contrast: var(--wm-navy);
+  --brand-soft: color-mix(in oklab, var(--wm-aqua) 16%, var(--wm-navy));
+  --accent: var(--wm-ice);
+  --accent-fill: var(--wm-turquoise);
+  --accent-soft: color-mix(in oklab, var(--wm-turquoise) 12%, var(--wm-navy));
+  --danger: color-mix(in oklab, var(--wm-error) 70%, var(--wm-white));
+  --danger-soft: color-mix(in oklab, var(--wm-error) 18%, var(--wm-navy));
+  --warning: var(--wm-ice);
+  --warning-soft: color-mix(in oklab, var(--wm-aqua) 14%, var(--wm-navy));
+  --success: var(--wm-ice);
+  --ring: var(--wm-aqua);
+  --chart-1: var(--wm-aqua);
+  --chart-2: var(--wm-white);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 6px 18px -10px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.3), 0 22px 44px -24px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* Soft reading theme — a whisper of Ice Aqua behind the page */
+[data-theme="sepia"] {
+  --bg: color-mix(in oklab, var(--wm-ice) 16%, var(--wm-white));
+  --bg-elevated: color-mix(in oklab, var(--wm-ice) 10%, var(--wm-white));
+  --surface: color-mix(in oklab, var(--wm-ice) 8%, var(--wm-white));
+  --surface-muted: color-mix(in oklab, var(--wm-ice) 34%, var(--wm-white));
+  --section: color-mix(in oklab, var(--wm-ice) 42%, var(--wm-white));
+  --ink: var(--wm-navy);
+  --ink-soft: color-mix(in oklab, var(--wm-navy) 88%, var(--wm-white));
+  --muted: color-mix(in oklab, var(--wm-navy) 72%, var(--wm-white));
+  --subtle: color-mix(in oklab, var(--wm-navy) 64%, var(--wm-white));
+  --border: color-mix(in oklab, var(--wm-navy) 12%, var(--wm-white));
+  --border-strong: color-mix(in oklab, var(--wm-navy) 22%, var(--wm-white));
+  --brand: var(--wm-navy);
+  --brand-fill: var(--wm-aqua);
+  --brand-strong: var(--wm-aqua);
+  --brand-strong-hover: var(--wm-turquoise);
+  --brand-contrast: var(--wm-navy);
+  --brand-soft: var(--wm-ice);
+  --accent: var(--wm-navy);
+  --accent-fill: var(--wm-turquoise);
+  --accent-soft: color-mix(in oklab, var(--wm-ice) 55%, var(--wm-white));
+  --danger: var(--wm-error);
+  --danger-soft: color-mix(in oklab, var(--wm-error) 9%, var(--wm-white));
+  --warning: var(--wm-navy);
+  --warning-soft: var(--wm-ice);
+  --success: var(--wm-navy);
+  --ring: var(--wm-aqua);
+  --chart-1: var(--wm-navy);
+  --chart-2: var(--wm-aqua);
+  --shadow: 0 1px 2px rgb(16 45 64 / 0.05), 0 4px 16px -8px rgb(16 45 64 / 0.1);
+  --shadow-lg: 0 1px 3px rgb(16 45 64 / 0.06), 0 18px 40px -20px rgb(16 45 64 / 0.22);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-brand-fill: var(--brand-fill);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-strong-hover: var(--brand-strong-hover);
+  --color-section: var(--section);
+  /* the five official colours, for the rare place a fixed brand colour is needed */
+  --color-wm-ice: var(--wm-ice);
+  --color-wm-turquoise: var(--wm-turquoise);
+  --color-wm-aqua: var(--wm-aqua);
+  --color-wm-navy: var(--wm-navy);
+  --color-wm-white: var(--wm-white);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-ring: var(--ring);
+
+  /* Display: Instrument Serif · Text: Newsreader · Interface: Inter */
+  --font-display: var(--font-display-face), "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-ui), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-editorial), "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-img: 0.375rem;
+  --radius-card: 0.625rem;
+
+  --shadow-soft: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-fade-up: fade-up 0.6s var(--ease-premium) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none; /* never fake-bold the single-weight display serif */
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  ::selection { background: var(--wm-ice); color: var(--wm-navy); }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  .font-display { font-weight: 400; letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  img { max-width: 100%; height: auto; }
+  input, textarea, select, button { font: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------------------
+   Layout utilities
+--------------------------------------------------------------------------- */
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 1240px;
+  padding-inline: 1.25rem;
+  @media (width >= 640px) { padding-inline: 2rem; }
+  @media (width >= 1280px) { padding-inline: 2.5rem; }
 }
+
+@utility skeleton {
+  background: linear-gradient(90deg, var(--surface-muted) 0%, var(--border) 50%, var(--surface-muted) 100%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 0.375rem;
+}
+
+/* Animated underline for headlines & links */
+@utility link-underline {
+  background-image: linear-gradient(var(--brand-fill), var(--brand-fill));
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.45s var(--ease-premium);
+  &:hover { background-size: 100% 2px; }
+}
+
+/* Headline whose underline draws in when its card (.group) is hovered */
+@utility headline-hover {
+  background-image: linear-gradient(var(--brand-fill), var(--brand-fill));
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 94%;
+  transition: background-size 0.5s var(--ease-premium);
+  :where(.group):hover &, :where(.group):focus-visible & { background-size: 100% 2px; }
+}
+
+/* A Midnight Navy block (footer, admin sidebar): re-tints the tokens inside it */
+@utility surface-navy {
+  background-color: var(--wm-navy);
+  color: var(--wm-white);
+  --bg: var(--wm-navy);
+  --bg-elevated: color-mix(in oklab, var(--wm-navy) 90%, var(--wm-white));
+  --surface: color-mix(in oklab, var(--wm-navy) 90%, var(--wm-white));
+  --surface-muted: color-mix(in oklab, var(--wm-navy) 84%, var(--wm-white));
+  --ink: var(--wm-white);
+  --ink-soft: color-mix(in oklab, var(--wm-white) 88%, var(--wm-navy));
+  --muted: color-mix(in oklab, var(--wm-white) 72%, var(--wm-navy));
+  --subtle: color-mix(in oklab, var(--wm-white) 60%, var(--wm-navy));
+  --border: color-mix(in oklab, var(--wm-white) 14%, var(--wm-navy));
+  --border-strong: color-mix(in oklab, var(--wm-white) 26%, var(--wm-navy));
+  --brand: var(--wm-ice);
+  --brand-soft: color-mix(in oklab, var(--wm-aqua) 18%, var(--wm-navy));
+}
+
+/* Editorial display type — Instrument Serif */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+}
+
+/* Small uppercase label (kicker / eyebrow) */
+@utility kicker {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Image frame with gentle radius */
+@utility frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-img);
+  isolation: isolate;
+  background: var(--surface-muted);
+}
+
+/* Image reveal (IntersectionObserver adds .is-in) */
+.img-reveal { opacity: 0; transform: scale(1.02); }
+.img-reveal.is-in { opacity: 1; transform: none; transition: opacity 0.9s var(--ease-premium), transform 1.2s var(--ease-premium); }
+
+/* ---------------------------------------------------------------------------
+   Article typography — Newsreader body, Instrument Serif headings
+   Tuned for 20–30 minute reading sessions: ~68ch measure, 1.75 leading.
+--------------------------------------------------------------------------- */
+.article-body {
+  --reading-size: 1.1875rem;
+  --reading-leading: 1.75;
+  font-family: var(--reading-font, var(--font-serif));
+  font-size: var(--reading-size);
+  line-height: var(--reading-leading);
+  color: var(--ink-soft);
+  font-optical-sizing: auto;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  overflow-wrap: break-word;
+  hanging-punctuation: first;
+}
+@media (width < 640px) {
+  .article-body { --reading-size: 1.0938rem; --reading-leading: 1.72; }
+}
+.article-body[data-size="sm"] { --reading-size: 1.0625rem; }
+.article-body[data-size="lg"] { --reading-size: 1.3125rem; }
+.article-body[data-size="xl"] { --reading-size: 1.4375rem; }
+.article-body[data-leading="relaxed"] { --reading-leading: 1.95; }
+.article-body[data-font="sans"] { --reading-font: var(--font-sans); --reading-size: 1.0625rem; }
+
+.article-body > * + * { margin-top: 1.3em; }
+.article-body > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 3.9em;
+  line-height: 0.8;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--ink);
+}
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  color: var(--ink);
+  line-height: 1.2;
+  scroll-margin-top: 6rem;
+}
+.article-body h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.75em; letter-spacing: -0.01em; margin-top: 2em; line-height: 1.12; }
+.article-body h3 { font-family: var(--font-serif); font-size: 1.22em; font-weight: 600; margin-top: 1.8em; }
+.article-body h4 { font-family: var(--font-sans); font-size: 0.78em; margin-top: 1.7em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.article-body h2 + *, .article-body h3 + *, .article-body h4 + * { margin-top: 0.65em; }
+.article-body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--brand-fill);
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.article-body a:hover { color: var(--brand); text-decoration-color: currentColor; }
+.article-body strong { color: var(--ink); font-weight: 600; }
+.article-body mark { background: var(--brand-soft); color: inherit; padding: 0 0.15em; border-radius: 0.15em; }
+.article-body ul, .article-body ol { padding-left: 1.35em; }
+.article-body ul { list-style: disc; }
+.article-body ul > li::marker { color: var(--brand-fill); }
+.article-body ol { list-style: decimal; }
+.article-body ol > li::marker { color: var(--muted); font-family: var(--font-sans); font-size: 0.82em; font-weight: 500; }
+.article-body li { padding-left: 0.2em; }
+.article-body li + li { margin-top: 0.45em; }
+.article-body li > p { margin: 0; }
+.article-body blockquote {
+  margin-block: 2em;
+  padding: 0.1em 0 0.1em 1.4em;
+  border-left: 2px solid var(--brand-fill);
+  font-style: italic;
+  font-size: 1.12em;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.article-body blockquote p { margin: 0; }
+.article-body blockquote p + p { margin-top: 0.8em; }
+/* Pull quote — editor "blockquote" with class pull, or any quote that is the only child */
+.article-body blockquote.pull {
+  border: 0;
+  padding: 1.2em 0;
+  border-block: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 1.7em;
+  line-height: 1.2;
+  text-align: center;
+}
+.article-body hr { border: 0; margin: 2.6em auto; text-align: center; overflow: visible; height: auto; }
+.article-body hr::after { content: "· · ·"; letter-spacing: 0.6em; color: var(--subtle); font-family: var(--font-sans); }
+.article-body code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--surface-muted);
+  border-radius: 0.3em;
+  padding: 0.12em 0.36em;
+}
+.article-body pre {
+  font-family: var(--font-mono);
+  background: var(--wm-navy);
+  color: var(--wm-white);
+  border-radius: 0.5rem;
+  padding: 1.15rem 1.3rem;
+  overflow-x: auto;
+  font-size: 0.78em;
+  line-height: 1.7;
+  font-variant-numeric: normal;
+}
+[data-theme="dark"] .article-body pre { background: color-mix(in oklab, var(--wm-navy) 94%, var(--wm-white)); border: 1px solid var(--border); }
+.article-body pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+.article-body img { border-radius: var(--radius-img); margin-inline: auto; }
+.article-body figure { margin-block: 2.2em; }
+.article-body figure figcaption, .article-body img + em {
+  display: block;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.7rem;
+}
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.82em;
+  line-height: 1.55;
+  display: block;
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+.article-body th, .article-body td { border-bottom: 1px solid var(--border); padding: 0.7em 0.9em 0.7em 0; text-align: left; vertical-align: top; }
+.article-body th { color: var(--ink); font-weight: 600; border-bottom: 1px solid var(--ink); font-size: 0.92em; }
+.article-body iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: var(--radius-img); }
+.article-body div[data-youtube-video] iframe { width: 100%; }
+.article-body aside.callout {
+  font-family: var(--font-sans);
+  font-size: 0.86em;
+  line-height: 1.65;
+  border-radius: 0.5rem;
+  padding: 1rem 1.15rem;
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+.article-body aside.callout p { margin: 0; }
+.article-body aside.callout-tip { background: var(--brand-soft); }
+.article-body aside.callout-warning { background: var(--accent-soft); }
+.article-body aside.callout-note { background: var(--surface-muted); }
+.article-body .ad-inline { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; font-variant-numeric: normal; }
+.article-body .ad-inline a { text-decoration: none; color: inherit; }
+
+/* Compact rich text for CMS pages (About, Privacy, …) */
+.prose-page { font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.75; color: var(--ink-soft); }
+.prose-page > * + * { margin-top: 1.1em; }
+.prose-page h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.85rem; line-height: 1.15; color: var(--ink); margin-top: 1.8em; }
+.prose-page h3 { font-family: var(--font-serif); font-weight: 600; font-size: 1.25rem; color: var(--ink); margin-top: 1.6em; }
+.prose-page a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brand-fill); text-underline-offset: 0.2em; }
+.prose-page a:hover { color: var(--brand); }
+.prose-page ul { list-style: disc; padding-left: 1.3em; }
+.prose-page ul > li::marker { color: var(--brand-fill); }
+.prose-page ol { list-style: decimal; padding-left: 1.3em; }
+.prose-page li + li { margin-top: 0.4em; }
+.prose-page strong { color: var(--ink); }
+.prose-page code { font-family: var(--font-mono); font-size: 0.85em; background: var(--surface-muted); padding: 0.1em 0.3em; border-radius: 0.3em; }
+
+/* Tiptap editor surface */
+.tiptap-editor .ProseMirror { outline: none; min-height: 420px; }
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--subtle);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.tiptap-editor .ProseMirror > p:first-of-type::first-letter { all: unset; }
+.tiptap-editor .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--brand); }
+.tiptap-editor .ProseMirror .selectedCell { background: var(--brand-soft); }
+.tiptap-editor .ProseMirror table { display: table; }
+.tiptap-editor .ProseMirror .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: var(--brand); }
+
+/* Distraction-free reading */
+html[data-focus-mode="true"] .chrome-hide { display: none !important; }
+html[data-focus-mode="true"] body { background: var(--bg); }
+html[data-focus-mode="true"] .focus-widen { max-width: 760px; margin-inline: auto; }

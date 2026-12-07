@@ -46,17 +46,51 @@ If this returns **no rows**, which is expected, there is nothing to do. Any row 
 
 ### 2. Environment variables in Vercel
 
-**Project → Settings → Environment Variables** (Production):
+**Project → Settings → Environment Variables**, scope **Production**. Use **Sensitive** for the secrets.
 
-| Variable | Value |
-|---|---|
-| `CRON_SECRET` | a new random value, e.g. from `openssl rand -hex 32` (≥ 16 characters) |
-| `WORKMINT_SERVER_SECRET` | the value from `select value from internal.config where key = 'server_secret';` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | from Resend; `EMAIL_FROM` must use a domain verified in Resend |
-| `NEXT_PUBLIC_SITE_URL` | your production URL, e.g. `https://workmint.com` |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | as before |
+| Variable | Required | Value |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | Supabase → Project Settings → API Keys (publishable) |
+| `NEXT_PUBLIC_SITE_URL` | yes | your production URL, e.g. `https://workmint.com`. **Not** `localhost` |
+| `CRON_SECRET` | yes | a new random value of 32+ characters, e.g. `openssl rand -hex 32`. Without it, both jobs refuse to run (503) |
+| `WORKMINT_SERVER_SECRET` | yes | the value from `select value from internal.config where key = 'server_secret';` (Supabase SQL Editor) |
+| `RESEND_API_KEY` | yes, for email | Resend → API Keys (*Sending access* is enough) |
+| `EMAIL_FROM` | yes, for email | e.g. `Workmint <newsletter@yourdomain.com>`. **It must use a domain verified in Resend. Gmail/Outlook addresses cannot be used** |
+| `ANALYTICS_HASH_SALT` | optional | any random value; falls back to `WORKMINT_SERVER_SECRET` |
+| `ADMIN_NOTIFICATION_EMAIL` | optional | where contact and advertise forms are emailed |
+| `SUPABASE_SECRET_KEY` | optional | only for inviting staff by email from the admin |
 
-Never put `CRON_SECRET` in a `NEXT_PUBLIC_` variable, in Git, or in a URL.
+`VERCEL_ENV` and `VERCEL_PROJECT_PRODUCTION_URL` are set by Vercel automatically. Never put a secret in a `NEXT_PUBLIC_` variable, in Git, or in a URL. After changing variables, **redeploy**: Vercel only applies them to new deployments.
+
+### 2b. Resend (email)
+
+1. Create a free account at <https://resend.com>.
+2. **Domains → Add domain**, e.g. `yourdomain.com` or a subdomain such as `mail.yourdomain.com`. Add the DNS records Resend shows (SPF/MX and DKIM; DMARC is recommended) at your DNS provider, then wait until the domain shows **Verified**.
+3. **API Keys → Create API key** (*Sending access*, this domain). Copy it once into Vercel as `RESEND_API_KEY`.
+4. Set `EMAIL_FROM` to an address on that domain.
+5. In **Workmint Admin → Settings → Newsletter**, set **From email** and **Reply-to** to addresses on that domain, or clear From email to use `EMAIL_FROM`. The database default is the placeholder `newsletter@workmint.example`. If it is left in place, Resend rejects every newsletter and confirmation email. Read-only check:
+
+   ```sql
+   select value->>'from_email' as from_email, value->>'reply_to' as reply_to
+   from public.site_settings where key = 'newsletter';
+   ```
+
+Free-plan limits apply (100 emails/day, 3,000/month at the time of writing). Campaigns larger than the daily quota fail for the remaining people, who can be retried later with **Send now**.
+
+**What gets sent:** confirmation (double opt-in), welcome and campaign emails. Every link (unsubscribe, confirm, logo, open pixel) is built from `NEXT_PUBLIC_SITE_URL`. On a production deployment a leftover `localhost` value is replaced with the Vercel production domain automatically, but set the real domain anyway. Campaign emails carry `List-Unsubscribe` and one-click unsubscribe headers.
+
+### 2c. Running both newsletter schedules
+
+Vercel Cron (daily) and cron-job.org (hourly) call the same endpoint, and that is intended. It is safe because:
+
+- a campaign is claimed by exactly one run (`FOR UPDATE SKIP LOCKED`, tested with simultaneous runs);
+- the claim is a 15-minute lease, and runs last at most 4 minutes, so a live run is never taken over;
+- each recipient is recorded as sent or failed, and only people still owed the email are fetched;
+- each Resend request has an idempotency key;
+- publishing due posts is idempotent (`status = 'scheduled' and published_at <= now()`).
+
+Recommended setup: keep **both**. cron-job.org gives hourly delivery. The daily Vercel run is a safety net that also has a longer time budget (240 s) for large lists. Do not add more schedules: that adds no benefit, though it would cause no harm.
 
 ### 3. Deploy
 
@@ -80,13 +114,37 @@ Push to GitHub, or click **Redeploy**. The two daily schedules in `vercel.json` 
 
 That is the only external setup. If cron-job.org is ever down, the daily Vercel run still sends everything that is due.
 
-### 5. Verify
+### 5. Safe testing in production
 
-- Schedule a test campaign a few minutes ahead, addressed to a list containing only yourself. After the next hourly run, Admin → Newsletter shows it as **Sent** with the right counts.
-- In **Vercel → Logs**, each run writes one line such as `{"job":"newsletter","ok":true,…}`. It contains counts and ids only, never email addresses or secrets.
+Nothing here emails your subscribers.
 
-## Monitoring and recovery
+1. **Authentication**, from any terminal:
+   - `curl -i https://YOUR-DOMAIN/api/cron/newsletter` should return **401**.
+   - `curl -i -H "Authorization: Bearer $CRON_SECRET" "https://YOUR-DOMAIN/api/cron/newsletter?budget=25"` should return **200** with `{"ok":true,…}`.
 
-- **Failed runs** return HTTP 500 with a short reason. cron-job.org emails you, and the same reason is in the Vercel logs.
-- **A campaign shows `failed`:** read *last error* in the admin, fix the cause (for example the Resend domain), then click **Send now**. Only people not yet reached are emailed.
-- **Tests:** `npm test` runs the unit tests. `npm run test:db` and `npm run test:cron` run the database, concurrency and end-to-end tests against a local PostgreSQL, with email mocked. They need local Postgres and `npm install --no-save pg`.
+   Use the secret from an environment variable or your password manager. Don't paste it into shared notes. The call is harmless: it only sends campaigns that are already scheduled and due.
+2. **Email:** with only yourself as an active subscriber, or on a staging project with its own database, create a campaign in Admin → Newsletter and use **Send test** first. That goes only to the address you type. Then schedule it 5 minutes ahead and wait for the next hourly run. Admin should show **Sent** with the right counts.
+3. **Logs:** **Vercel → Logs**, filter `"job"`. Each run writes one line such as `{"job":"newsletter","ok":true,…}`, with counts and ids only.
+
+Locally (no real email, throwaway database): `npm test`, `npm run test:db`, `npm run test:cron` (needs local PostgreSQL and `npm install --no-save pg`).
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `503 scheduled jobs are not configured` | `CRON_SECRET` is missing or shorter than 16 characters in this deployment. Add it and **redeploy**. |
+| `401 unauthorized` | Header missing or wrong. It must be exactly `Authorization: Bearer <CRON_SECRET>` and match Vercel. |
+| `500` with `invalid server secret` | `WORKMINT_SERVER_SECRET` in Vercel doesn't match `internal.config`. Copy it again and redeploy. |
+| `500` with `function … does not exist` | The migration `20261204000012_cron_reliability.sql` isn't applied to this database. |
+| Response says `skipped: email not configured` | `RESEND_API_KEY` or `EMAIL_FROM` is missing. Campaigns wait in the queue and are not lost. |
+| Campaign `failed`, last error `Resend 403 …` / `validation_error` | The From address isn't on a verified Resend domain. Fix the domain or Admin → Settings → Newsletter → From email, then **Send now**. |
+| Campaign `failed`, `Resend 429` | Rate limit or daily quota. It retries automatically; use **Send now** the next day for anyone left. |
+| Campaign stays `scheduled` | No run has happened since it fell due. Check cron-job.org's history (it disables a job after many failures) and Vercel → Settings → Cron Jobs. |
+| Campaign `failed`, *Stopped after 5 interrupted sending attempts* | Runs keep dying. Check Vercel logs for timeouts or crashes, fix, then **Send now**. Already-reached people are skipped. |
+| cron-job.org reports a timeout | Use `?budget=25` (under its 30 s limit). The rest continues next run. |
+
+## Rollback
+
+- **Code:** Vercel → Deployments → choose an earlier successful production deployment → **Instant Rollback**. No database change is needed: the migration only added things, and older code still works with it.
+- **Scheduler:** pause or disable the job on cron-job.org. Nothing else depends on it.
+- **Database:** no rollback is needed or recommended. The new table and columns are unused by older code, and dropping them would lose the delivery history that prevents duplicate emails.

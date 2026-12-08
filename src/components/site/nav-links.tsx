@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "@/lib/hooks/use-site-pathname";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import type { NavItem } from "@/lib/data/types";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 /** Quiet primary navigation: sans labels, a sliding hairline under the active item. */
 export function NavLinks({ items, categories }: { items: NavItem[]; categories: { name: string; slug: string; count: number }[] }) {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));

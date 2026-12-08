@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "@/lib/hooks/use-site-pathname";
 import { AnimatePresence, motion } from "motion/react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Menu, X } from "lucide-react";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export function MobileNav({ items, categories }: { items: NavItem[]; categories: { name: string; slug: string; count?: number }[] }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Trigger

@@ -63,6 +63,32 @@ Secret keys are only read in server-only modules (`src/lib/server-env.ts`, which
 4. Scheduled jobs work on the free **Hobby** plan. `vercel.json` has two daily Vercel Cron jobs (maintenance at 03:30 UTC, and a daily newsletter backup run at 06:00 UTC). The **hourly** newsletter run comes from a free external scheduler (cron-job.org). Full setup, including the one database migration to run first, is in [`docs/scheduled-jobs.md`](docs/scheduled-jobs.md). Scheduled **articles** go live at their publish time even without cron, because visibility is enforced in the database. The jobs keep their status accurate and refresh cached pages.
 5. In **Admin → SEO & marketing**, set the canonical base URL, add your Google and Bing verification codes, then submit `https://YOUR-DOMAIN/sitemap.xml` in Search Console.
 
+## 4a. Current deployment (temporary URL, before the custom domain)
+
+Status as of 8 December 2026:
+
+| Item | State |
+|---|---|
+| Vercel project | `workmint` in *Dhruv's projects*, connected to `dhruvlk/workmint`, production branch `main` |
+| Production URL | https://workmint-psi.vercel.app |
+| Environment variables | all 10 set (Production + Preview): Supabase URL and publishable key, site URL, `CRON_SECRET`, `WORKMINT_SERVER_SECRET`, `ANALYTICS_HASH_SALT`, `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`, `SUPABASE_SECRET_KEY` |
+| Vercel Cron | maintenance 03:30 UTC and newsletter backup 06:00 UTC (Hobby-compatible) |
+| Supabase | project `workmint` (Seoul); all migrations up to `20261204000012_cron_reliability` applied; RLS on every public table |
+| Content | 1 real article, 33 clearly labelled demo articles by 10 demo authors, 3 demo ads |
+| Verified live | all 164 linked pages load; sitemap (159 URLs), robots.txt, RSS, OG image and icons; cron endpoints reject unauthenticated calls (401); no horizontal overflow on mobile, tablet or desktop |
+
+Still to do before the client review link is final:
+1. Supabase → Authentication → URL Configuration: set **Site URL** to `https://workmint-psi.vercel.app` and add the redirect URL `https://workmint-psi.vercel.app/**`. It is still `http://localhost:3000`, so password-reset and invite links would point to localhost.
+2. Admin → Settings: replace the placeholder addresses (`hello@`, `partners@` and `newsletter@workmint.example`) shown on the Contact and Advertise pages and used as the newsletter sender.
+3. cron-job.org hourly job (see `docs/scheduled-jobs.md`, step 4) using the `.vercel.app` URL.
+
+Blocked until a custom domain exists:
+- **Email to readers.** Resend only sends from a verified domain. Without one, newsletters, confirmation emails and contact-form notifications cannot reach other people.
+- **Supabase custom SMTP**, needed for reliable password-reset emails in production.
+- Search Console and Bing verification, and the final canonical URL.
+
+When the domain is connected: add it in Vercel → Domains, change `NEXT_PUBLIC_SITE_URL`, the Supabase Site URL/redirects and Admin → SEO canonical URL to it, verify it in Resend, set `EMAIL_FROM` and the newsletter sender to it, configure Supabase SMTP, update the cron-job.org URL, then redeploy.
+
 ## 5. What's in the box
 
 **Public site**

@@ -10,7 +10,7 @@ import { BotFields, FormMessage, SubmitButton, fieldError } from "@/components/s
 import { Input, Label, Textarea, FieldError } from "@/components/ui/input";
 import { AuthorAvatar } from "@/components/site/article-cards";
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/lib/utils";
+import { LocalTime } from "@/components/ui/local-time";
 
 function CommentForm({ articleId, parentId, onDone }: { articleId: string; parentId?: string; onDone?: () => void }) {
   const [state, action] = useActionState(async (prev: typeof initialFormState, fd: FormData) => {
@@ -64,7 +64,7 @@ function CommentItem({ c, replies, articleId, canReply }: { c: PublicComment; re
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-ink">{c.author_name}</p>
             {c.is_staff_reply && <Badge tone="brand">Workmint team</Badge>}
-            <time className="text-xs text-subtle" dateTime={c.created_at}>{formatDate(c.created_at)}</time>
+            <LocalTime className="text-xs text-subtle" value={c.created_at} mode="date" />
           </div>
           <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{c.content}</p>
           <div className="mt-2 flex items-center gap-4 text-xs text-muted">

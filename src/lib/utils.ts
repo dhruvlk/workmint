@@ -16,21 +16,24 @@ export function slugify(value: string) {
     .replace(/-+$/, "");
 }
 
-const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
-const dateTimeFmt = new Intl.DateTimeFormat("en-US", {
-  month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
-});
+const DATE_OPTS: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
+const DATETIME_OPTS: Intl.DateTimeFormatOptions = { ...DATE_OPTS, hour: "numeric", minute: "2-digit" };
+const dateFmt = new Intl.DateTimeFormat("en-US", DATE_OPTS);
+const dateTimeFmt = new Intl.DateTimeFormat("en-US", DATETIME_OPTS);
 
-export function formatDate(value?: string | Date | null) {
+/** Formats a date. Pass timeZone (e.g. "UTC") for output that must match between server and browser. */
+export function formatDate(value?: string | Date | null, timeZone?: string) {
   if (!value) return "";
   const d = typeof value === "string" ? new Date(value) : value;
-  return Number.isNaN(d.getTime()) ? "" : dateFmt.format(d);
+  if (Number.isNaN(d.getTime())) return "";
+  return timeZone ? new Intl.DateTimeFormat("en-US", { ...DATE_OPTS, timeZone }).format(d) : dateFmt.format(d);
 }
 
-export function formatDateTime(value?: string | Date | null) {
+export function formatDateTime(value?: string | Date | null, timeZone?: string) {
   if (!value) return "";
   const d = typeof value === "string" ? new Date(value) : value;
-  return Number.isNaN(d.getTime()) ? "" : dateTimeFmt.format(d);
+  if (Number.isNaN(d.getTime())) return "";
+  return timeZone ? new Intl.DateTimeFormat("en-US", { ...DATETIME_OPTS, timeZone }).format(d) : dateTimeFmt.format(d);
 }
 
 export function formatNumber(n: number | null | undefined) {

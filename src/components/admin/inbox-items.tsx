@@ -14,7 +14,7 @@ import { Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/admin/row-actions";
 import type { ActionResult } from "@/lib/admin/result";
-import { formatDateTime } from "@/lib/utils";
+import { LocalTime } from "@/components/ui/local-time";
 
 function useRun() {
   const [pending, start] = useTransition();
@@ -46,7 +46,7 @@ export function InquiryCard({ i }: { i: Inquiry }) {
         <div>
           <h3 className="text-[15px] font-semibold text-ink">{i.company_name}</h3>
           <p className="text-sm text-muted">{i.contact_person} · <a href={`mailto:${i.email}`} className="text-brand">{i.email}</a>{i.phone && ` · ${i.phone}`}</p>
-          <p className="mt-1 text-xs text-subtle">Received {formatDateTime(i.created_at)}</p>
+          <p className="mt-1 text-xs text-subtle">Received <LocalTime value={i.created_at} /></p>
         </div>
         <Select aria-label="Inquiry status" value={i.status} disabled={pending} className="w-40" onChange={(e) => run(() => updateInquiryAction(i.id, { status: e.target.value }))}>
           {["new", "reviewing", "approved", "rejected", "converted"].map((s) => <option key={s} value={s}>{s}</option>)}
@@ -92,7 +92,7 @@ export function MessageCard({ m }: { m: Message }) {
         {m.status === "new" && <span className="mt-2 size-2 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-ink">{m.subject}</p>
-          <p className="text-xs text-muted">{m.name} &lt;{m.email}&gt; · {formatDateTime(m.created_at)}</p>
+          <p className="text-xs text-muted">{m.name} &lt;{m.email}&gt; · <LocalTime value={m.created_at} /></p>
         </div>
         <Badge tone={m.kind === "pitch" ? "brand" : "neutral"}>{m.kind}</Badge>
         <Badge tone="outline">{m.status}</Badge>
@@ -154,7 +154,7 @@ export function CommentsModeration({ comments }: { comments: AdminComment[] }) {
                   {c.parent_id && <Badge tone="outline">reply</Badge>}
                   {c.report_count > 0 && <Badge tone="danger">{c.report_count} report{c.report_count > 1 ? "s" : ""}</Badge>}
                 </div>
-                <p className="mt-1 text-xs text-muted">on {c.article ? <Link href={`/articles/${c.article.slug}#comments`} target="_blank" className="text-brand">{c.article.title}</Link> : "deleted article"} · {formatDateTime(c.created_at)}</p>
+                <p className="mt-1 text-xs text-muted">on {c.article ? <Link href={`/articles/${c.article.slug}#comments`} target="_blank" className="text-brand">{c.article.title}</Link> : "deleted article"} · <LocalTime value={c.created_at} /></p>
                 <p className="mt-2 whitespace-pre-line text-sm text-ink-soft">{c.content}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {c.status !== "approved" && <Button size="sm" variant="secondary" disabled={pending} onClick={() => run(() => moderateCommentsAction([c.id], "approved"))}><Check /> Approve</Button>}

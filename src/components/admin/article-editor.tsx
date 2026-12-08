@@ -21,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn, formatDateTime, slugify, toDateTimeLocal } from "@/lib/utils";
+import { LocalTime } from "@/components/ui/local-time";
 
 const FIELD_NAMES: Record<string, string> = {
   title: "Title", subtitle: "Subtitle", slug: "URL slug", excerpt: "Excerpt", content_html: "Article body",
@@ -225,9 +226,9 @@ export function ArticleEditor({
       <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 border-b border-border bg-bg-elevated/95 px-4 py-2.5 backdrop-blur sm:px-6 lg:px-10">
         <Link href="/admin/articles" className="inline-flex items-center gap-1 rounded-md px-2 py-1 pl-12 text-[13px] text-muted hover:text-ink lg:pl-2"><ArrowLeft className="size-4" /> Articles</Link>
         <Badge tone={statusTone[a.status]}>{a.status}</Badge>
-        {a.status === "scheduled" && a.published_at && <span className="text-xs text-muted">for {formatDateTime(a.published_at)}</span>}
+        {a.status === "scheduled" && a.published_at && <span className="text-xs text-muted">for <LocalTime value={a.published_at} /></span>}
         <span className="text-xs text-subtle" aria-live="polite">
-          {saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : dirty ? "Unsaved changes" : lastSaved ? `Saved ${formatDateTime(lastSaved)}` : ""}
+          {saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : dirty ? "Unsaved changes" : lastSaved ? <>Saved <LocalTime value={lastSaved} /></> : ""}
         </span>
         <span className="flex-1" />
         {a.id && (
@@ -470,7 +471,7 @@ export function ArticleEditor({
                     <li key={r.id} className="flex items-center gap-3 rounded-lg border border-border bg-surface p-3">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-ink">{r.title}</p>
-                        <p className="text-xs text-muted">{r.kind} · {formatDateTime(r.created_at)}{r.author ? ` · ${r.author}` : ""}</p>
+                        <p className="text-xs text-muted">{r.kind} · <LocalTime value={r.created_at} />{r.author ? ` · ${r.author}` : ""}</p>
                       </div>
                       <Button size="sm" variant="ghost" disabled={pending} onClick={() => restoreRevision(r.id)}><RotateCcw /> Load</Button>
                     </li>

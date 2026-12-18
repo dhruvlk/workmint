@@ -4,66 +4,44 @@
 -- NOTE: this replaces any edits made to the About page in Admin → Pages since launch.
 begin;
 update public.pages set
-  summary = $s$Why we publish, what we cover and how we work.$s$,
-  meta_description = $m$Workmint publishes clear, practical articles on technology, business, finance, health, travel and more. Learn Smart. Work Better.$m$,
+  summary = $s$Your destination for technology, innovation and digital knowledge.$s$,
+  meta_description = $m$Workmint simplifies technology with clear articles on AI, tech news, software, web development, cybersecurity and gadgets. Learn Smart. Work Better.$m$,
   content_html = $h$
-<p>WORKMINT is an online publication and publishing platform for clear, practical writing. We publish articles on technology, artificial intelligence, business, marketing, finance, productivity, education, health and wellness, lifestyle, travel, food and nutrition, and e-commerce, all written to be read properly rather than skimmed and forgotten.</p>
-<p>Our tagline is also our promise: Learn Smart. Work Better. Every article should leave you knowing something useful, or able to do something a little better than you could before.</p>
-<p>Whether you are a student, a professional, a business owner or simply curious, WORKMINT is here to keep you informed and help you put what you learn to good use.</p>
-<h2>Why WORKMINT Exists</h2>
-<p>A lot of what is published online is built for clicks rather than for readers: thin articles, cluttered pages and headlines that promise more than the content delivers. Good information is out there, but finding it, and knowing whether to trust it, takes more effort than it should.</p>
-<p>WORKMINT exists to make that easier. The idea behind it began with technology: we believe technology should be easy to understand, accessible to everyone and useful in everyday life. The same thinking applies just as well to money, careers, health, travel and the other subjects that shape how people work and live, so that is where we write.</p>
-<h2>Our Mission</h2>
-<p>Our mission is simple: to make useful knowledge accessible, understandable and valuable for everyone.</p>
-<p>We aim to publish informative, engaging and genuinely useful content that helps readers learn something new, make better decisions and keep up with a world that changes quickly.</p>
-<h2>Our Vision</h2>
-<p>We want WORKMINT to be a trusted source of information that people return to because it is reliable: a place where an article on budgeting, cybersecurity or a healthier routine is held to the same standard of clarity and care.</p>
-<p>We are committed to continuously improving our content, and the platform it is published on, so that it remains something readers can rely on.</p>
+<p>Welcome to WORKMINT, your destination for technology, innovation, and digital knowledge.</p>
+<p>At WORKMINT, we believe technology should be easy to understand, accessible to everyone, and useful in everyday life. Our mission is to simplify the world of technology and help readers stay informed, learn new skills, and make smarter digital decisions.</p>
+<p>Whether you're a technology enthusiast, a student, a developer, or someone curious about the latest digital trends, WORKMINT is here to keep you informed and inspired.</p>
 <h2>What We Cover</h2>
-<p>WORKMINT is organised into twelve categories, so readers can go straight to the subjects that matter to them:</p>
+<p>At WORKMINT, we explore a wide range of technology-related topics, including:</p>
 <ul>
-<li><strong>Technology and Artificial Intelligence</strong>: practical guides to the tools, trends and security habits that affect everyday work.</li>
-<li><strong>Business and E-commerce</strong>: starting, running and growing a business, from the first idea to a working online store.</li>
-<li><strong>Marketing</strong>: digital marketing, branding, search and content that builds long-term trust.</li>
-<li><strong>Finance</strong>: budgeting, saving and the basics of investing, explained in plain language.</li>
-<li><strong>Productivity and Education</strong>: time management, better workflows, career skills and continuous learning.</li>
-<li><strong>Health &amp; Wellness, Food &amp; Nutrition and Lifestyle</strong>: everyday habits, sleep, balanced eating and a more intentional way of living.</li>
-<li><strong>Travel</strong>: planning trips with less stress, travelling on a budget and finding experiences worth the effort.</li>
+<li><strong>Artificial Intelligence (AI)</strong>: Discover AI tools, innovations, practical applications, and the latest developments in artificial intelligence.</li>
+<li><strong>Technology News</strong>: Stay updated with important technology trends, innovations, and industry developments.</li>
+<li><strong>Software &amp; Applications</strong>: Explore useful software, applications, digital tools, and detailed guides.</li>
+<li><strong>Web Development</strong>: Learn about website development, programming, coding technologies, and web-related tutorials.</li>
+<li><strong>Cybersecurity</strong>: Understand online safety, digital privacy, cybersecurity practices, and emerging threats.</li>
+<li><strong>Gadgets &amp; Reviews</strong>: Explore technology products, comparisons, features, and helpful buying guides.</li>
 </ul>
-<p>Within each category, articles are tagged by topic, so it is easy to follow an idea from one subject to the next.</p>
-<h2>How WORKMINT Supports Writers and Publishers</h2>
-<p>WORKMINT is also the platform our articles are published on. It is built around the everyday work of writing, editing and publishing:</p>
+<p>Our goal is to provide informative and practical content that helps readers understand and use technology more effectively.</p>
+<h2>Our Mission</h2>
+<p>Our mission is simple: To make technology knowledge accessible, understandable, and valuable for everyone.</p>
+<p>We aim to publish informative, engaging, and useful content that helps our readers learn something new, explore digital possibilities, and stay ahead in an ever-changing technological world.</p>
+<h2>Our Vision</h2>
+<p>We envision WORKMINT becoming a trusted technology information platform where people can discover reliable insights, explore innovations, and expand their digital knowledge.</p>
+<p>We are committed to continuously improving our content and building a platform that readers can rely on.</p>
+<h2>Why Choose WORKMINT?</h2>
 <ul>
-<li><strong>A focused article editor</strong>: for drafting and structuring articles with headings, images, captions, callouts and tables.</li>
-<li><strong>A clear publishing workflow</strong>: so articles can be saved as drafts, scheduled for later or published, with role-based access for the editorial team.</li>
-<li><strong>Search and sharing settings for every article</strong>: including a search title, meta description, focus keyword, social sharing image and structured data.</li>
-<li><strong>Authors, categories and tags</strong>: that keep a growing library organised and easy to navigate.</li>
-<li><strong>Clear labelling of sponsored content</strong>: so readers always know when a brand is involved.</li>
+<li><strong>Easy-to-Understand Content</strong>: We aim to explain complex technology topics in simple and clear language.</li>
+<li><strong>Informative Guides</strong>: We focus on practical tutorials, helpful resources, and useful explanations.</li>
+<li><strong>Technology Updates</strong>: We cover relevant developments and emerging digital trends.</li>
+<li><strong>Reader-Focused Approach</strong>: We prioritize content that addresses readers' interests and informational needs.</li>
+<li><strong>Continuous Learning</strong>: We believe in learning, exploring, and growing alongside technology.</li>
 </ul>
-<p>Writers who would like to contribute can send us a pitch through our <a href="/write-for-us">Write for Us</a> page.</p>
-<h2>Our Approach to Quality, Readability and SEO</h2>
-<p>We believe quality matters more than quantity. Our aim is to create original, useful and informative content backed by appropriate research and reliable sources, and to keep improving articles after they are published.</p>
-<p>Readability is part of quality. We write in plain language, break articles up with clear headings and use examples to make ideas concrete. Longer articles include a table of contents and an estimated reading time, so you know what to expect before you start.</p>
-<p>We treat SEO as a way to help readers find the right answer, not as a reason to write for algorithms. Every article has a descriptive title, an accurate summary and a clean structure that search engines can understand, and we do not use misleading headlines to win a click.</p>
-<p>Articles about health, money and careers offer general information. They are not a substitute for advice from a qualified professional who knows your situation.</p>
-<h2>How Readers Find Useful Articles</h2>
-<ul>
-<li><strong><a href="/categories">Categories and tags</a></strong>: to explore a subject in depth.</li>
-<li><strong><a href="/search">Search</a></strong>: to look up a topic across the whole library.</li>
-<li><strong><a href="/latest">Latest</a>, <a href="/trending">Trending</a> and <a href="/explore">Explore</a></strong>: to see what is new, what other readers are reading and a wider view of everything we publish.</li>
-<li><strong><a href="/authors">Author pages</a></strong>: to follow the writers whose work you enjoy.</li>
-<li><strong>Related articles</strong>: at the end of every piece, so one good read leads to the next.</li>
-<li><strong><a href="/saved">Saved articles</a>, the <a href="/newsletter">newsletter</a> and our <a href="/feed.xml">RSS feed</a></strong>: to keep up with new writing in the way that suits you.</li>
-</ul>
-<h2>A Clean, Accessible Reading Experience</h2>
-<p>We design WORKMINT for reading. Pages use calm, readable typography, generous spacing and layouts that adapt to phones, tablets and desktops. You can switch between light, dark and sepia themes and adjust the reading settings to suit you.</p>
-<p>Advertising is limited to a small number of clearly marked spaces and is never disguised as editorial content. We also care about accessibility, including good contrast, descriptive image text and pages that work with a keyboard and screen reader. This is ongoing work, and we welcome feedback on anything that gets in your way.</p>
-<h2>Where We Are Going</h2>
-<p>Our direction is steady rather than flashy: more useful articles across the subjects we cover, more depth within each one, and continued improvements to both the reading and the publishing experience. We would rather grow carefully and keep our readers' trust than grow quickly and lose it.</p>
+<h2>Our Commitment to Quality</h2>
+<p>We believe quality matters more than quantity. Our aim is to create original, useful, and informative content backed by appropriate research and reliable sources.</p>
+<p>We continuously work to improve our articles, maintain accuracy, and provide a better reading experience for our audience.</p>
 <h2>Join the WORKMINT Community</h2>
-<p>Knowledge never stops evolving, and neither does the opportunity to learn.</p>
-<p>Explore our latest articles, <a href="/newsletter">subscribe to the newsletter</a>, and get in touch through our <a href="/contact">Contact page</a> with ideas, questions or corrections.</p>
-<p>Thank you for reading WORKMINT.</p>
+<p>Technology never stops evolving, and neither does the opportunity to learn.</p>
+<p>Explore our <a href="/latest">latest articles</a>, discover useful digital tools, and stay connected with the world of technology.</p>
+<p>Thank you for being part of our journey.</p>
 <p><strong>WORKMINT – Learn Smart. Work Better.</strong></p>
 <p><strong>Explore Technology. Discover Innovation. Grow Smarter.</strong></p>
 $h$

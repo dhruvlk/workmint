@@ -50,6 +50,7 @@ Your project is `https://madjlkjssmucouapwwdw.supabase.co`.
 | `EMAIL_FROM` | for email | e.g. `Workmint <newsletter@yourdomain.com>`, on a domain verified in Resend |
 | `CRON_SECRET` | for cron | Protects `/api/cron/*` (at least 16 characters; generate with `openssl rand -hex 32`). Vercel Cron sends it automatically; the external hourly scheduler sends it as `Authorization: Bearer …` |
 | `ADMIN_NOTIFICATION_EMAIL` | optional | Get an email for new comments, messages and inquiries |
+| `CONTACT_FORM_TO_EMAIL` | optional | Inbox for contact-form messages. Defaults to Admin → Settings → General → Contact email, then `ADMIN_NOTIFICATION_EMAIL` |
 | `ANALYTICS_HASH_SALT` | optional | Salt for visitor hashing. Falls back to the server secret |
 | `SUPABASE_SECRET_KEY` | optional | `sb_secret_…`, server-only. Only used to invite users from the dashboard |
 

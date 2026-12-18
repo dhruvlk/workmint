@@ -12,6 +12,10 @@ export const serverEnv = {
   /** Optional: enables inviting users from the admin panel. */
   supabaseSecretKey: process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
   adminNotificationEmail: process.env.ADMIN_NOTIFICATION_EMAIL ?? "",
+  /** Optional: inbox for contact-form messages. Defaults to Admin → Settings → General → Contact email. */
+  contactFormTo: process.env.CONTACT_FORM_TO_EMAIL ?? "",
+  /** Resend REST base URL. Only override to point tests at a local mock. */
+  resendApiUrl: (process.env.RESEND_API_URL || "https://api.resend.com").replace(/\/$/, ""),
 };
 
 export const isEmailConfigured = () => Boolean(serverEnv.resendApiKey && serverEnv.emailFrom);

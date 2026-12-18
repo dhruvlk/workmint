@@ -9,9 +9,19 @@ export interface EmailMessage {
   from?: string;
   replyTo?: string;
   headers?: Record<string, string>;
+  /**
+   * Resend de-duplicates requests that repeat the same key and payload for 24 hours.
+   * The payload must be identical on a retry, or Resend answers 409.
+   */
+  idempotencyKey?: string;
 }
 
-export type SendResult = { ok: true; id?: string } | { ok: false; error: string; skipped?: boolean };
+export type SendResult =
+  | { ok: true; id?: string }
+  | { ok: false; error: string; skipped?: boolean; status?: number };
+
+/** A slow provider must not hold a visitor's request open indefinitely. */
+const SEND_TIMEOUT_MS = 10_000;
 
 /**
  * Minimal Resend adapter (REST, no SDK).  When RESEND_API_KEY / EMAIL_FROM are
@@ -20,9 +30,14 @@ export type SendResult = { ok: true; id?: string } | { ok: false; error: string;
 export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
   if (!isEmailConfigured()) return { ok: false, skipped: true, error: "Email provider not configured" };
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`${serverEnv.resendApiUrl}/emails`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${serverEnv.resendApiKey}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${serverEnv.resendApiKey}`,
+        "Content-Type": "application/json",
+        ...(msg.idempotencyKey ? { "Idempotency-Key": msg.idempotencyKey } : {}),
+      },
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       body: JSON.stringify({
         from: msg.from || serverEnv.emailFrom,
         to: [msg.to],
@@ -34,7 +49,7 @@ export async function sendEmail(msg: EmailMessage): Promise<SendResult> {
       }),
     });
     const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-    if (!res.ok) return { ok: false, error: json.message ?? `Resend error ${res.status}` };
+    if (!res.ok) return { ok: false, status: res.status, error: json.message ?? `Resend error ${res.status}` };
     return { ok: true, id: json.id };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Network error" };
@@ -54,7 +69,7 @@ export async function sendBatchOnce(
   if (!messages.length) return { ok: true };
   if (messages.length > 100) return { ok: false, error: "Batch larger than 100 messages" };
   try {
-    const res = await fetch("https://api.resend.com/emails/batch", {
+    const res = await fetch(`${serverEnv.resendApiUrl}/emails/batch`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${serverEnv.resendApiKey}`,

@@ -25,12 +25,12 @@ export function BotFields() {
   );
 }
 
-export function SubmitButton({ children, className, ...props }: ButtonProps) {
+export function SubmitButton({ children, className, pendingLabel, ...props }: ButtonProps & { pendingLabel?: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className={className} {...props}>
+    <Button type="submit" disabled={pending} aria-busy={pending || undefined} className={className} {...props}>
       {pending && <Loader2 className="animate-spin" />}
-      {children}
+      {pending && pendingLabel ? pendingLabel : children}
     </Button>
   );
 }

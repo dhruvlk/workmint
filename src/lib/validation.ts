@@ -34,10 +34,14 @@ export const commentSchema = z.object({
 
 export const contactSchema = z.object({
   kind: z.enum(["contact", "pitch"]).default("contact"),
-  name: z.string().trim().min(2, "Please add your name").max(120),
+  name: z.string().trim().min(2, "Please add your name").max(120, "Name should be 120 characters or fewer"),
   email,
-  subject: z.string().trim().min(2, "Please add a subject").max(200),
-  message: z.string().trim().min(10, "Message should be at least 10 characters").max(8000),
+  subject: z.string().trim().min(2, "Please add a subject").max(200, "Subject should be 200 characters or fewer"),
+  message: z
+    .string()
+    // Browsers submit line breaks as CRLF but count them as one character for maxlength.
+    .transform((v) => v.replace(/\r\n?/g, "\n"))
+    .pipe(z.string().trim().min(10, "Message should be at least 10 characters").max(8000, "Message should be 8,000 characters or fewer")),
   ...antiBot,
 });
 
@@ -58,6 +62,8 @@ export type FormState = {
   ok: boolean;
   message: string;
   errors?: Record<string, string[] | undefined>;
+  /** What the visitor typed, echoed back on failure so the form can keep it. */
+  values?: Record<string, string>;
 };
 
 export const initialFormState: FormState = { ok: false, message: "" };

@@ -24,26 +24,29 @@ function Done({ state }: { state: FormState }) {
 
 export function ContactForm({ kind = "contact" }: { kind?: "contact" | "pitch" }) {
   const [state, action] = useActionState(submitContactAction, initialFormState);
-  if (state.ok) return <Done state={state} />;
   const e = (n: string) => fieldError(state, n);
+  // React resets the fields once the action settles. After a failure the server
+  // echoes the values back, so they become the defaults and nothing is lost;
+  // after a success there are none and the form comes back empty.
+  const v = (n: string) => state.values?.[n] ?? "";
   return (
     <form action={action} className="relative space-y-5 rounded-[var(--radius-card)] border border-border bg-bg-elevated p-6 sm:p-7" noValidate>
       <BotFields />
       <input type="hidden" name="kind" value={kind} />
       <h2 className="font-display text-2xl text-ink">{kind === "pitch" ? "Pitch us a story" : "Send us a message"}</h2>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="cf-name" label="Your name" error={e("name")}><Input id="cf-name" name="name" required autoComplete="name" aria-invalid={!!e("name")} /></Field>
-        <Field id="cf-email" label="Email" error={e("email")}><Input id="cf-email" name="email" type="email" required autoComplete="email" aria-invalid={!!e("email")} /></Field>
+        <Field id="cf-name" label="Your name" error={e("name")}><Input id="cf-name" name="name" required maxLength={120} autoComplete="name" defaultValue={v("name")} aria-invalid={!!e("name")} /></Field>
+        <Field id="cf-email" label="Email" error={e("email")}><Input id="cf-email" name="email" type="email" required maxLength={254} autoComplete="email" defaultValue={v("email")} aria-invalid={!!e("email")} /></Field>
       </div>
-      <Field id="cf-subject" label={kind === "pitch" ? "Working headline" : "Subject"} error={e("subject")}><Input id="cf-subject" name="subject" required maxLength={200} aria-invalid={!!e("subject")} /></Field>
+      <Field id="cf-subject" label={kind === "pitch" ? "Working headline" : "Subject"} error={e("subject")}><Input id="cf-subject" name="subject" required maxLength={200} defaultValue={v("subject")} aria-invalid={!!e("subject")} /></Field>
       <Field id="cf-message" label={kind === "pitch" ? "Your pitch (summary + links to published work)" : "Message"} error={e("message")}>
-        <Textarea id="cf-message" name="message" rows={7} required maxLength={8000} aria-invalid={!!e("message")} />
+        <Textarea id="cf-message" name="message" rows={7} required maxLength={8000} defaultValue={v("message")} aria-invalid={!!e("message")} />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted">We’ll only use your details to reply. See our <Link className="underline" href="/privacy-policy">privacy policy</Link>.</p>
-        <SubmitButton size="lg">{kind === "pitch" ? "Send pitch" : "Send message"}</SubmitButton>
+        <SubmitButton size="lg" pendingLabel="Sending…">{kind === "pitch" ? "Send pitch" : "Send message"}</SubmitButton>
       </div>
-      {!state.ok && state.message && <FormMessage state={state} />}
+      <FormMessage state={state} />
     </form>
   );
 }

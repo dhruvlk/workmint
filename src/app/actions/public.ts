@@ -8,6 +8,7 @@ import { serverEnv } from "@/lib/server-env";
 import { ConfigError, countLinks, ipHash, isBot, rateLimit, requestMeta, requireServerSecret } from "@/lib/security";
 import { sendEmail } from "@/lib/email/resend";
 import { confirmEmail, notificationEmail, welcomeEmail } from "@/lib/email/templates";
+import { pickContactRecipient, processContactSubmission } from "@/lib/contact";
 import { stripTags } from "@/lib/html";
 import {
   commentSchema, contactSchema, inquirySchema, looksAutomated, subscribeSchema, zodErrors, type FormState,
@@ -159,30 +160,79 @@ export async function reportCommentAction(commentId: string): Promise<FormState>
 // ---------------------------------------------------------------------------
 // Contact & pitches
 // ---------------------------------------------------------------------------
+const CONTACT_FIELDS = ["name", "email", "subject", "message"] as const;
+
+/** The visitor's own input, returned on failure so the form does not lose it. */
+function contactValues(formData: FormData) {
+  return Object.fromEntries(
+    CONTACT_FIELDS.map((f) => [f, String(formData.get(f) ?? "").slice(0, 8000)]),
+  ) as Record<string, string>;
+}
+
 export async function submitContactAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = contactValues(formData);
   const parsed = contactSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ok: false, message: "Please check the form.", errors: zodErrors(parsed.error) };
-  if (looksAutomated(parsed.data)) return { ok: true, message: "Thanks — we’ll be in touch soon." };
+  if (!parsed.success) return { ok: false, message: "Please check the highlighted fields and try again.", errors: zodErrors(parsed.error), values };
+
+  const isPitch = parsed.data.kind === "pitch";
+  const success: FormState = {
+    ok: true,
+    message: isPitch
+      ? "Pitch received — we reply to every pitch within two weeks."
+      : "Your message has been sent successfully. We’ll get back to you soon.",
+  };
+  // Bots get the same answer as people, so they learn nothing from it.
+  if (looksAutomated(parsed.data)) return success;
+
   try {
     const secret = requireServerSecret();
     const { ip, userAgent } = await requestMeta();
-    if (isBot(userAgent)) return { ok: true, message: "Thanks — we’ll be in touch soon." };
-    if (!(await rateLimit(`contact:${ipHash(ip)}`, 4, 3600))) return rateLimited;
-    const { error } = await publicClient().rpc("submit_contact_message", {
-      p_secret: secret,
-      p_kind: parsed.data.kind,
-      p_name: stripTags(parsed.data.name),
-      p_email: parsed.data.email,
-      p_subject: stripTags(parsed.data.subject),
-      p_message: stripTags(parsed.data.message),
-      p_ip_hash: ipHash(ip),
-    });
-    if (error) throw new Error(error.message);
-    await notifyAdmin(parsed.data.kind === "pitch" ? "New writer pitch" : "New contact message",
-      [["From", `${parsed.data.name} <${parsed.data.email}>`], ["Subject", parsed.data.subject]], "/admin/messages");
-    return { ok: true, message: parsed.data.kind === "pitch" ? "Pitch received — we reply to every pitch within two weeks." : "Thanks — we’ll get back to you within two working days." };
+    if (isBot(userAgent)) return success;
+
+    const settings = await getSiteSettings();
+    const contactEmailAddress = settings.general.contact_email;
+    const visitorIpHash = ipHash(ip);
+
+    const result = await processContactSubmission(
+      { kind: parsed.data.kind, name: parsed.data.name, email: parsed.data.email, subject: parsed.data.subject, message: parsed.data.message },
+      {
+        ipHash: visitorIpHash,
+        siteName: settings.general.site_name,
+        siteUrl: publicEnv.siteUrl,
+        recipient: pickContactRecipient(serverEnv.contactFormTo, contactEmailAddress, serverEnv.adminNotificationEmail),
+      },
+      {
+        rateLimit,
+        emailConfigured: isEmailConfigured,
+        send: sendEmail,
+        now: () => new Date(),
+        // Server logs only: no message text, no addresses, no provider credentials.
+        log: (event, detail) => console.error(`[contact] ${event}`, JSON.stringify(detail)),
+        store: async (input) => {
+          const { error } = await publicClient().rpc("submit_contact_message", {
+            p_secret: secret,
+            p_kind: input.kind,
+            p_name: stripTags(input.name),
+            p_email: input.email,
+            p_subject: stripTags(input.subject),
+            p_message: stripTags(input.message),
+            p_ip_hash: visitorIpHash,
+          });
+          return error ? { ok: false, error: error.message } : { ok: true };
+        },
+      },
+    );
+
+    if (result.outcome === "sent") return success;
+    if (result.outcome === "rate_limited") return { ...rateLimited, values };
+    const direct = contactEmailAddress ? ` or email us directly at ${contactEmailAddress}` : "";
+    return {
+      ok: false,
+      values,
+      message: `We couldn’t send your message just now. Please try again in a few minutes${direct}.`,
+    };
   } catch (e) {
-    return configFailure(e);
+    return { ...configFailure(e), values };
   }
 }
 

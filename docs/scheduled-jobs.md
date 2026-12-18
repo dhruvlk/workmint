@@ -58,7 +58,8 @@ If this returns **no rows**, which is expected, there is nothing to do. Any row 
 | `RESEND_API_KEY` | yes, for email | Resend → API Keys (*Sending access* is enough) |
 | `EMAIL_FROM` | yes, for email | e.g. `Workmint <newsletter@yourdomain.com>`. **It must use a domain verified in Resend. Gmail/Outlook addresses cannot be used** |
 | `ANALYTICS_HASH_SALT` | optional | any random value; falls back to `WORKMINT_SERVER_SECRET` |
-| `ADMIN_NOTIFICATION_EMAIL` | optional | where contact and advertise forms are emailed |
+| `ADMIN_NOTIFICATION_EMAIL` | optional | where comment and advertise notifications are emailed |
+| `CONTACT_FORM_TO_EMAIL` | optional | where contact-form messages are emailed; defaults to the Contact email in Admin → Settings → General |
 | `SUPABASE_SECRET_KEY` | optional | only for inviting staff by email from the admin |
 
 `VERCEL_ENV` and `VERCEL_PROJECT_PRODUCTION_URL` are set by Vercel automatically. Never put a secret in a `NEXT_PUBLIC_` variable, in Git, or in a URL. After changing variables, **redeploy**: Vercel only applies them to new deployments.
